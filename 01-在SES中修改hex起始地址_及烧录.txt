@@ -25,7 +25,6 @@
      .\J-link\Target interface type:                          SWD
      .\J-link\Speed:                                               4000KHz
 
-
   。选择release编译： 
      右键单击 project \options \ 左上角的下拉选release（code上面） 
      菜单build\build solution
@@ -33,11 +32,12 @@
 2. 在菜单中连接jlink
    。菜单 Target  -- Connect jlink
 
-
-3. 在菜单中烧录
-      。菜单 -- Target -- downdoad file -- downdoad elf file   （已验证）
+3. 在菜单中烧录  （烧录方法1 ）
+      。菜单 -- Target -- downdoad file -- downdoad elf file   （已验证） 
       。菜单 -- Target -- downdoad file -- downdoad intel hex file   （已验证）
 
+3. 在菜单中烧录  （烧录方法2  -- 待验证 ）
+      。菜单 -- Target -- downdoad 工程名（一般也是.hex前面的文件名） 
 
 3.  单步debug，点击右上角的右向三角形（start excution）
 
