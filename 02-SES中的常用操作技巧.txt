@@ -51,9 +51,10 @@
      。去掉"flat search......"前面的勾选
 
 12. 在“find in files..." 全文查找RTC1_IRQn时， 选择”Folder and sub-folder“查找时不能找到定义的问题的解决
-答： 。需重新点击”Browse“按键，重新再选一遍要查找的目录“c:\workspace\ommo_nrf", 即使它已经早已显示在文本框，也要重新选一遍
-       。等待10秒左右
+答： 方法1： 。需重新点击”Browse“按键，重新再选一遍要查找的目录“c:\workspace\ommo_nrf", 即使它已经早已显示在文本框，也要重新选一遍
+                   。等待10秒左右
 
+       方法2： 把该变量RTC1_IRQ写在程序中， 然后 右键 -- go to definition
 
 13.问题： 在“find in files...“ 按”entire solution“ 全文查找app_timer_init定义时， app_timer_init的定义在timer2.c中。右键直接跳转app_timer_init定义时，该定义在timer1.c中.
 答： 因timer1.c 和 timer2.c 共用同一个timer1.h的头文件， 则以导入的.c文件为准；目前导入的timer2.c，所以就使用timer2.c中的app_timer_init定义
