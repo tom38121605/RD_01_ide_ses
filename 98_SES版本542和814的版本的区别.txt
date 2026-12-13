@@ -1,0 +1,52 @@
+
+
+Building 'usbd_hid_generic_pca10100e' from solution 'usbd_hid_generic_pca10100e' in configuration 'Debug'
+  Compiling 'nrfx_uarte.c'
+  Compiling 'nrfx_usbd.c'
+  Compiling 'bsp.c'
+  Compiling 'bsp_cli.c'
+  Compiling 'main.c'
+  Compiling 'SEGGER_RTT_Syscalls_SES.c'
+  Compiling 'SEGGER_RTT_printf.c'
+  Assembling 'ses_startup_nrf52820.s'
+  Assembling 'ses_startup_nrf_common.s'
+  Compiling 'system_nrf52820.c'
+  Compiling 'utf.c'
+  Generating linker script 'usbd_hid_generic_pca10100e.ld'
+  Linking 'usbd_hid_generic_pca10100e.elf'
+    .text section is larger than specified size
+    .rodata section is larger than specified size
+    Build failed, exit status 0x1
+Build failed
+
+
+---------------------
+
+这个报错不是你的代码写错了，而是 nRF5 SDK 17.1.0 的“老毛病”遇上了新版 Segger Embedded Studio (SES) 的“水土不服”。
+
+报错 .text section is larger than specified size 和 .rodata 类似，是因为新版 SES 的链接器对 flash_placement.xml 文件的解析方式变了，给 .text 和 .rodata 段硬加了一个极小的默认尺寸限制（size="0x4"），导致程序稍微大一点就“超载”报错。
+
+🛠️ 解决办法（改一行配置就行）
+你不需要动 main.c 里的任何代码，只需要修改工程目录下的 flash_placement.xml 文件：
+
+在你的工程目录（usbd_hid_generic_pca10100e 的 SES 文件夹）下，找到 flash_placement.xml 文件。
+
+用文本编辑器打开它。
+
+找到包含 .text 和 .rodata 的两行代码（大概长这样）：
+
+xml
+<ProgramSection alignment="4" load="Yes" name=".text" size="0x4" />
+<ProgramSection alignment="4" load="Yes" name=".rodata" size="0x4" />
+把 size="0x4" 直接删掉，改成：
+
+xml
+<ProgramSection alignment="4" load="Yes" name=".text" />
+<ProgramSection alignment="4" load="Yes" name=".rodata" />
+保存文件，重新点击 Build，应该就能顺利通过了。
+
+💡 为什么偏偏是 nRF52820 容易报错？
+因为 nRF52820 的 Flash 本来就比较小（只有 256KB），而这个 usbd_hid_generic 例程里塞了完整的 USB 协议栈，代码量比较大。新版 SES 默认的段大小限制直接把它卡死了。删掉限制后，链接器就能按照芯片真实的 256KB 空间去自动分配了。
+
+如果改完 XML 还是报错，那可能是你的 SES 版本实在太新了。Nordic 官方在发布 SDK 17.1.0 时，测试用的是 SES v5.42a。如果不想折腾，也可以考虑降级 SES 版本。
+
